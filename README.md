@@ -12,11 +12,11 @@ Swapping is off while you're in power armour. Companions aren't supported yet.
 
 ## Status
 
-First release. Tested in game on Fallout 4 1.11.240 with an Xbox controller.
+First release. Tested in game on Fallout 4 1.10.163.
 
 ## Requirements
 
-- Fallout 4 1.20.163 with F4SE 0.6.23
+- Fallout 4 1.10.163 with F4SE 0.6.23
 - Address Library for F4SE Plugins
 - DearModdingUI 0.2.5 or newer
 

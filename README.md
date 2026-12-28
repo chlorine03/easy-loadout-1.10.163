@@ -12,12 +12,13 @@ Swapping is off while you're in power armour. Companions aren't supported yet.
 
 ## Status
 
-First release. Tested in game on Fallout 4 1.10.163.
+Unofficial personal port of version 1.0.0 to Fallout 4 1.10.163. Tested in game on 1.10.163 (GOG) with F4SE 0.6.23.
+The original release was tested on Fallout 4 1.11.240 with an Xbox controller.
 
 ## Requirements
 
-- Fallout 4 1.10.163 with F4SE 0.6.23
-- Address Library for F4SE Plugins
+- Fallout 4 1.10.163 with F4SE 0.6.23, or Fallout 4 1.11.240 with F4SE 0.7.9
+- Address Library for F4SE Plugins, with the database for your game version (`version-1-10-163-0.bin` for 1.10.163)
 - DearModdingUI 0.2.5 or newer
 
 ## Building
@@ -27,7 +28,7 @@ The code and the save data keep the working name `Wardrobe`.
 Needs Windows, MSVC with C++23, and [xmake](https://xmake.io) 3 or newer.
 
 ```bat
-git clone --recurse-submodules https://github.com/anthonycarter87-lgtm/easy-loadout-wasteland-edition
+git clone --recurse-submodules https://github.com/chlorine03/easy-loadout-1.10.163 
 xmake f -m releasedbg -y
 xmake build EasyLoadout
 xmake test

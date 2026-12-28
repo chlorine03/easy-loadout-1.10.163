@@ -16,7 +16,7 @@ First release. Tested in game on Fallout 4 1.11.240 with an Xbox controller.
 
 ## Requirements
 
-- Fallout 4 1.11.240 with F4SE 0.7.9
+- Fallout 4 1.20.163 with F4SE 0.6.23
 - Address Library for F4SE Plugins
 - DearModdingUI 0.2.5 or newer
 

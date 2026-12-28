@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+
+      - name: Configure
+        run: xmake f -m releasedbg -y
+
+      - name: Test the outfit rules
+        run: xmake test -v
+
+      - name: Build the plugin
+        run: xmake build -y EasyLoadout
+
+      - name: Stage the mod folder
+        shell: pwsh
+        run: |
+          $plugins = New-Item -ItemType Directory -Force dist/F4SE/Plugins
+          foreach ($name in 'EasyLoadout.dll', 'EasyLoadout.pdb') {
+            $file = @(Get-ChildItem build -Recurse -File -Filter $name)
+            if ($file.Count -ne 1) { throw "Expected one $name, found $($file.Count)" }
+            Copy-Item $file[0].FullName $plugins
+          }
+          $docs = New-Item -ItemType Directory -Force dist/Docs/EasyLoadout
+          foreach ($name in 'LICENSE', 'EXCEPTIONS', 'THIRD_PARTY') { Copy-Item $name "$docs/$name.txt" }
+          Get-FileHash dist/F4SE/Plugins/* | Format-List Hash, Path
+
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find 'VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe' | Select-Object -Last 1
+          $exports = & $vs /nologo /exports "$plugins/EasyLoadout.dll" | Out-String
+          foreach ($name in 'F4SEPlugin_Load', 'F4SEPlugin_Version') {
+            if ($exports -notmatch $name) { throw "EasyLoadout.dll does not export $name" }
+          }
+          & $vs /nologo /dependents "$plugins/EasyLoadout.dll"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: EasyLoadout
+          path: dist
+          if-no-files-found: error
+          retention-days: 30

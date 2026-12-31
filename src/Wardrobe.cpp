@@ -121,7 +121,10 @@ namespace wardrobe
 		view->newest = _newest;
 		if (view->inGame) {
 			const auto owned = inventory::Snapshot();
-			view->wornCount = static_cast<std::size_t>(std::ranges::count_if(owned, &Owned::worn));
+			for (const auto& piece : owned) {
+				if (piece.worn)
+					view->worn.push_back(piece.item.name);
+			}
 			{
 				const std::scoped_lock lock{ _storeLock };
 				for (const auto& outfit : _store.All())
@@ -131,6 +134,12 @@ namespace wardrobe
 			for (const auto& entry : view->outfits) {
 				if (!entry.outfit.items.empty() && entry.plan.IsWorn() && (view->wearing == 0 || entry.outfit.id == _lastWorn))
 					view->wearing = entry.outfit.id;
+			}
+			// The menu pauses the game, which can hold a swap back until the menu closes.
+			const auto pending = PendingOutfit();
+			for (const auto& entry : view->outfits) {
+				if (entry.outfit.id == pending && !Settled(entry.plan))
+					view->changingTo = pending;
 			}
 		}
 		const std::scoped_lock lock{ _viewLock };
@@ -333,6 +342,12 @@ namespace wardrobe
 			return;
 		}
 		SetPending(std::move(a_pending));
+	}
+
+	std::uint32_t Wardrobe::PendingOutfit() const
+	{
+		const std::scoped_lock lock{ _pendingLock };
+		return _pending ? _pending->id : 0;
 	}
 
 	std::optional<Wardrobe::Pending> Wardrobe::SetPending(std::optional<Pending> a_pending)

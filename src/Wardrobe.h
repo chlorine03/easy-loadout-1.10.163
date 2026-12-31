@@ -22,9 +22,10 @@ namespace wardrobe
 
 		bool inGame{ false };
 		bool inPowerArmor{ false };
-		std::size_t wornCount{ 0 };
-		std::uint32_t wearing{ 0 };  // the outfit matching what is worn, or 0
-		std::uint32_t newest{ 0 };   // the outfit saved most recently this session, or 0
+		std::vector<std::string> worn;  // names of the pieces that are on right now
+		std::uint32_t wearing{ 0 };     // the outfit matching what is worn, or 0
+		std::uint32_t changingTo{ 0 };  // the outfit still being put on, or 0
+		std::uint32_t newest{ 0 };      // the outfit saved most recently this session, or 0
 		std::vector<Entry> outfits;
 	};
 
@@ -80,6 +81,7 @@ namespace wardrobe
 		void CheckPending();
 		// Reports the swap once it is really on, and steps in when the game leaves it half done.
 		void Check(const Outfit& a_outfit, Pending a_pending);
+		[[nodiscard]] std::uint32_t PendingOutfit() const;
 		std::optional<Pending> SetPending(std::optional<Pending> a_pending);  // returns the previous one
 		void Finish(const Outfit& a_outfit, const Plan& a_plan) const;
 

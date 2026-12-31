@@ -23,7 +23,7 @@ namespace wardrobe
 		bool inGame{ false };
 		bool inPowerArmor{ false };
 		std::vector<std::string> worn;  // names of the pieces that are on right now
-		std::uint32_t wearing{ 0 };     // the outfit matching what is worn, or 0
+		std::uint32_t wearing{ 0 };     // the outfit that is on, even with pieces missing, or 0
 		std::uint32_t changingTo{ 0 };  // the outfit still being put on, or 0
 		std::uint32_t newest{ 0 };      // the outfit saved most recently this session, or 0
 		std::vector<Entry> outfits;

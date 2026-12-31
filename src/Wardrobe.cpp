@@ -53,11 +53,6 @@ namespace wardrobe
 			const auto* ui = RE::UI::GetSingleton();
 			return ui && ui->GameIsPaused();
 		}
-
-		[[nodiscard]] bool Settled(const Plan& a_plan)
-		{
-			return a_plan.putOn.empty() && a_plan.takeOff.empty();
-		}
 	}
 
 	Wardrobe& Wardrobe::Get()
@@ -130,15 +125,20 @@ namespace wardrobe
 				for (const auto& outfit : _store.All())
 					view->outfits.push_back({ outfit, MakePlan(outfit, owned) });
 			}
-			// Two outfits can be identical, so prefer the one chosen last.
-			for (const auto& entry : view->outfits) {
-				if (!entry.outfit.items.empty() && entry.plan.IsWorn() && (view->wearing == 0 || entry.outfit.id == _lastWorn))
-					view->wearing = entry.outfit.id;
-			}
+			// Two outfits can match equally well, so prefer the one chosen last.
+			const auto findWorn = [&](bool (Plan::*a_matches)() const noexcept) {
+				for (const auto& entry : view->outfits) {
+					if (!entry.outfit.items.empty() && (entry.plan.*a_matches)() && (view->wearing == 0 || entry.outfit.id == _lastWorn))
+						view->wearing = entry.outfit.id;
+				}
+			};
+			findWorn(&Plan::IsWorn);
+			if (view->wearing == 0)
+				findWorn(&Plan::IsWornInPart);
 			// The menu pauses the game, which can hold a swap back until the menu closes.
 			const auto pending = PendingOutfit();
 			for (const auto& entry : view->outfits) {
-				if (entry.outfit.id == pending && !Settled(entry.plan))
+				if (entry.outfit.id == pending && !entry.plan.IsSettled())
 					view->changingTo = pending;
 			}
 		}
@@ -304,7 +304,7 @@ namespace wardrobe
 	{
 		const auto owned = inventory::Snapshot();
 		const auto plan = MakePlan(a_outfit, owned);
-		const bool settled = Settled(plan);
+		const bool settled = plan.IsSettled();
 		if (settled && inventory::ModelMatches(owned, a_pending.putOn)) {
 			SetPending(std::nullopt);
 			Finish(a_outfit, plan);

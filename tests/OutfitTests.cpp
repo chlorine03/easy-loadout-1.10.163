@@ -47,6 +47,20 @@ namespace
 		CHECK(plan.putOn == std::vector<std::size_t>{ 0 });
 	}
 
+	void OutfitCanBeWornWithPiecesMissing()
+	{
+		const Outfit outfit{ .items = { MakeItem(1, "Suit"), MakeItem(9, "Sold hat") } };
+		CHECK(MakePlan(outfit, std::vector<Owned>{ { MakeItem(1, "Suit"), 0, true } }).IsWornInPart());
+		CHECK(!MakePlan(outfit, std::vector<Owned>{ { MakeItem(1, "Suit") } }).IsWornInPart());
+		CHECK(!MakePlan(outfit, std::vector<Owned>{ { MakeItem(1, "Suit"), 0, true }, { MakeItem(3, "Helmet"), 0, true } }).IsWornInPart());
+		CHECK(!MakePlan(outfit, std::vector<Owned>{}).IsWornInPart());
+		// With the hat back in the bag there is something to put on again.
+		CHECK(!MakePlan(outfit, std::vector<Owned>{ { MakeItem(1, "Suit"), 0, true }, { MakeItem(9, "Sold hat") } }).IsWornInPart());
+		// A complete outfit counts as worn, not worn in part.
+		const std::vector<Owned> complete{ { MakeItem(1, "Suit"), 0, true }, { MakeItem(9, "Sold hat"), 0, true } };
+		CHECK(MakePlan(outfit, complete).IsWorn() && !MakePlan(outfit, complete).IsWornInPart());
+	}
+
 	void ModdedPieceBeatsPlainPiece()
 	{
 		const Outfit outfit{ .items = { MakeItem(1, "Leather Chest", { 50, 60 }) } };
@@ -189,6 +203,7 @@ int main()
 {
 	SwapTakesOffWhatTheOutfitLacks();
 	MissingItemsAreCountedNotFatal();
+	OutfitCanBeWornWithPiecesMissing();
 	ModdedPieceBeatsPlainPiece();
 	UpgradedPieceStillCounts();
 	LookalikeNeverStealsAnExactPiece();

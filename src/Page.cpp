@@ -60,7 +60,7 @@ namespace wardrobe::page
 			if (const auto next = find(a_view.changingTo); next != a_view.outfits.end())
 				Text(std::format("Changing into {}. It goes on when you close this menu.", next->outfit.name), dmui::TextTone::kInfo);
 			else if (const auto worn = find(a_view.wearing); worn != a_view.outfits.end())
-				Text(std::format("Wearing: {}", worn->outfit.name), dmui::TextTone::kSuccess);
+				Text(std::format("Wearing: {}{}", worn->outfit.name, worn->plan.missing ? std::format(" ({} missing)", worn->plan.missing) : ""), dmui::TextTone::kSuccess);
 			else if (!a_view.worn.empty())
 				Text(std::format("Wearing: {} pieces, not saved as an outfit", a_view.worn.size()), dmui::TextTone::kMuted);
 			else

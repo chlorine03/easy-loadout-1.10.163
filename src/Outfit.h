@@ -49,7 +49,11 @@ namespace wardrobe
 		std::vector<std::size_t> putOn;    // owned indices
 		std::size_t missing{ 0 };
 
-		[[nodiscard]] bool IsWorn() const noexcept { return missing == 0 && takeOff.empty() && putOn.empty(); }
+		// Nothing left to change: everything that can be on is on.
+		[[nodiscard]] bool IsSettled() const noexcept { return takeOff.empty() && putOn.empty(); }
+		[[nodiscard]] bool IsWorn() const noexcept { return missing == 0 && IsSettled(); }
+		// As much of the outfit as the player still carries is on, and nothing else.
+		[[nodiscard]] bool IsWornInPart() const noexcept { return missing != 0 && missing < match.size() && IsSettled(); }
 	};
 
 	[[nodiscard]] Plan MakePlan(const Outfit& a_outfit, std::span<const Owned> a_owned);

@@ -3,6 +3,7 @@
 Save what you're wearing in Fallout 4 and swap whole outfits with one press.
 
 - An **Outfits** page inside the [DearModdingUI](https://github.com/Dear-Modding-FO4/DearModdingUI) menu, usable with a controller.
+- See the pieces you're **wearing now** next to the pieces in the **highlighted** outfit.
 - **Next outfit** and **Open Easy Loadout** shortcuts. Assign a key or a controller combo under DearModdingUI's Settings, Client hotkeys.
 - Clothes and armour only. Weapons, grenades and the Pip-Boy are left alone.
 - Pieces you no longer carry are skipped and named, and the rest of the outfit still goes on.

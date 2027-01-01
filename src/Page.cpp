@@ -54,11 +54,15 @@ namespace wardrobe::page
 				Text("Step out of your power armour to change outfits.", dmui::TextTone::kWarning);
 				return;
 			}
-			const auto worn = std::ranges::find_if(a_view.outfits, [&](const auto& a_entry) { return a_entry.outfit.id == a_view.wearing; });
-			if (worn != a_view.outfits.end())
-				Text(std::format("Wearing: {}", worn->outfit.name), dmui::TextTone::kSuccess);
-			else if (a_view.wornCount)
-				Text(std::format("Wearing: {} pieces, not saved as an outfit", a_view.wornCount), dmui::TextTone::kMuted);
+			const auto find = [&](std::uint32_t a_id) {
+				return std::ranges::find_if(a_view.outfits, [&](const auto& a_entry) { return a_entry.outfit.id == a_id; });
+			};
+			if (const auto next = find(a_view.changingTo); next != a_view.outfits.end())
+				Text(std::format("Changing into {}. It goes on when you close this menu.", next->outfit.name), dmui::TextTone::kInfo);
+			else if (const auto worn = find(a_view.wearing); worn != a_view.outfits.end())
+				Text(std::format("Wearing: {}{}", worn->outfit.name, worn->plan.missing ? std::format(" ({} missing)", worn->plan.missing) : ""), dmui::TextTone::kSuccess);
+			else if (!a_view.worn.empty())
+				Text(std::format("Wearing: {} pieces, not saved as an outfit", a_view.worn.size()), dmui::TextTone::kMuted);
 			else
 				Text("Wearing: nothing", dmui::TextTone::kMuted);
 		}
@@ -66,7 +70,7 @@ namespace wardrobe::page
 		void DrawMainButtons(const View& a_view)
 		{
 			auto& wardrobe = Wardrobe::Get();
-			ui::BeginDisabled(a_view.inPowerArmor || a_view.wornCount == 0);
+			ui::BeginDisabled(a_view.inPowerArmor || a_view.worn.empty());
 			if (ui::Button("Save what I'm wearing"))
 				wardrobe.SaveCurrent();
 			ui::EndDisabled();
@@ -84,9 +88,14 @@ namespace wardrobe::page
 			ui::PushID(static_cast<std::int32_t>(outfit.id));
 			if (ui::TableNextColumn()) {
 				const bool wearing = outfit.id == a_view.wearing;
-				ui::BeginDisabled(wearing || a_view.inPowerArmor);
-				if (ui::Button(wearing ? "Wearing" : "Wear"))
+				const bool changing = outfit.id == a_view.changingTo;
+				ui::BeginDisabled(wearing || changing || a_view.inPowerArmor);
+				// A fixed ID keeps the controller's focus here when the label changes.
+				const auto* label = changing ? "Changing###wear" : (wearing ? "Wearing###wear" : "Wear###wear");
+				if (ui::Button(label)) {
 					Wardrobe::Get().Wear(outfit.id);
+					Select(a_entry);
+				}
 				ui::EndDisabled();
 			}
 			if (ui::TableNextColumn()) {
@@ -131,6 +140,30 @@ namespace wardrobe::page
 			}
 		}
 
+		// What is on now, next to the highlighted outfit, so the two are never mistaken for each other.
+		void DrawPieceLists(const View& a_view, const View::Entry* a_highlighted)
+		{
+			if (!ui::BeginTable("pieces", 2, ui::TableFlags::kSizingStretchSame | ui::TableFlags::kBordersInnerV))
+				return;
+			ui::TableNextRow();
+			if (ui::TableNextColumn()) {
+				Text("Wearing now", dmui::TextTone::kAccent);
+				for (const auto& name : a_view.worn)
+					Text(name);
+				if (a_view.worn.empty())
+					Text("Nothing", dmui::TextTone::kMuted);
+			}
+			if (ui::TableNextColumn()) {
+				if (a_highlighted) {
+					Text(std::format("Highlighted: {}", a_highlighted->outfit.name), dmui::TextTone::kAccent);
+					DrawPieces(*a_highlighted);
+				} else if (!a_view.outfits.empty()) {
+					Text("Pick an outfit's name to see its pieces here.", dmui::TextTone::kMuted);
+				}
+			}
+			ui::EndTable();
+		}
+
 		void DrawRename(const Outfit& a_outfit)
 		{
 			auto& state = Get();
@@ -173,8 +206,6 @@ namespace wardrobe::page
 			auto& wardrobe = Wardrobe::Get();
 			const auto& outfit = a_entry.outfit;
 			(void)Get().client.DrawSectionHeader(outfit.name.c_str());
-			DrawPieces(a_entry);
-			ui::Spacing();
 			DrawRename(outfit);
 
 			bool inCycle = outfit.inCycle;
@@ -182,7 +213,7 @@ namespace wardrobe::page
 				wardrobe.SetInCycle(outfit.id, inCycle);
 			ui::Spacing();
 
-			ui::BeginDisabled(a_view.inPowerArmor || a_view.wornCount == 0);
+			ui::BeginDisabled(a_view.inPowerArmor || a_view.worn.empty());
 			if (ui::Button("Replace with what I'm wearing"))
 				wardrobe.ReplaceWithCurrent(outfit.id);
 			ui::EndDisabled();
@@ -220,11 +251,13 @@ namespace wardrobe::page
 				if (saved && entry.outfit.id == view->newest)
 					Select(entry);
 			}
-			for (const auto& entry : view->outfits) {
-				if (entry.outfit.id == state.selected) {
-					ui::Spacing();
-					DrawDetails(*view, entry);
-				}
+			const auto found = std::ranges::find_if(view->outfits, [&](const auto& a_entry) { return a_entry.outfit.id == state.selected; });
+			const auto* highlighted = found != view->outfits.end() ? &*found : nullptr;
+			ui::Spacing();
+			DrawPieceLists(*view, highlighted);
+			if (highlighted) {
+				ui::Spacing();
+				DrawDetails(*view, *highlighted);
 			}
 		}
 

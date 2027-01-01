@@ -12,8 +12,7 @@ Swapping is off while you're in power armour. Companions aren't supported yet.
 
 ## Status
 
-Unofficial personal port of version 1.0.0 to Fallout 4 1.10.163. Tested in game on 1.10.163 (GOG) with F4SE 0.6.23.
-The original release was tested on Fallout 4 1.11.240 with an Xbox controller.
+1.0.0 was tested in game on Fallout 4 1.11.240 with an Xbox controller.
 
 ## Requirements
 
